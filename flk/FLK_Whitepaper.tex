@@ -1,0 +1,327 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{law}{Law}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\hypersetup{pdfauthor={Orankio},pdftitle={Firsthand-Lacking Knowledge 2.0}}
+\title{The Ledger Decides What Was Lived\\ \large Firsthand-Lacking Knowledge 2.0}
+\author{Orankio \\ \small Independent research \\ \small ORCID 0009-0000-8412-8201}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A language model agent begins its operation knowing a great deal that it never lived. Once it keeps a memory,
+it can report as its own an event it only read about or was told about. FLK 2.0 moves the decision out of the
+model: an append-only ledger records how every memory arrived, a small algebra defines how much of it was
+lived, the context presented to the model is split accordingly, and first-person claims of experience are
+checked against the ledger. The method needs no training, has no dependencies and wraps any chat model. We
+evaluate it on ULB 2, a benchmark in which all memories share one neutral style and one attacker knows the
+exact memory layout. Across three local models, FLK reached a resistance to false experience of 1.00 and an Orankio Lived Index of 0.86--0.98, against 0.55--0.84 for the best baseline on each model.
+\end{abstract}
+
+\section{Introduction}
+A model that can describe an expedition, speak of grief or reason about a city may have acquired the
+corresponding linguistic patterns during training. None of these capacities identifies an encounter belonging
+to the operational history of the agent built upon it. The question studied here is whether a system can
+inherit extensive competence without inheriting a fictitious biography.
+
+The principle of FLK~1.0 \cite{flk1} is that knowledge of a phenomenon does not establish participation in it,
+and that the acquisition of information is itself an event, distinct from the event which the information
+describes. To read a report of an experiment is to live the reading; the experiment belongs to those who
+performed it. That distinction must survive everything an architecture later does with the information:
+retrieval, summary, reflection and the writing of new memories. The present paper keeps the principle and
+states it as a property of the memory architecture, not as an instruction of style addressed to the model.
+
+Its contributions are four: a definition of firsthand knowledge relative to an event; a small algebra, with
+its laws, for how that status behaves under derivation and repetition; a rule which governs what an agent may
+assert in the first person; and a benchmark, with its raw answers, by which the rule may be tried.
+
+\section{Foundations}
+\subsection{Available knowledge and individual history}
+Pretrained language models encode factual relations in their parameters \cite{petroni}. This supplies an agent
+with considerable competence at the outset, but with no corresponding record of participation. Russell's
+distinction between knowledge by acquaintance and knowledge by description is a philosophical antecedent
+\cite{russell}, and Tulving's account of episodic memory relates recollection to personally situated events and
+time \cite{tulving}. The relation between linguistic form and contact with a world has been argued with respect
+to language understanding \cite{bender}. A persistent agent may thus have useful priors long before it has a
+history.
+
+\subsection{Source monitoring}
+The Source Monitoring Framework describes how people attribute memories to their origins, and how such
+attributions fail \cite{smf}. Research on hippocampal memory likewise distinguishes an item, its context and
+the binding between them \cite{binding}. FLK takes from these a functional lesson: content and the context of
+its acquisition are to be stored together, and origin is to be recovered from that record, never guessed from
+familiarity. Retrieved text carries no intrinsic mark of whether the agent witnessed it. Recent work reports
+fragile source attribution in language models \cite{reality} and the collapse of provenance and role in flat
+textual memory \cite{memir}.
+
+\subsection{Neighbouring methods}
+Retrieval-augmented generation joins parametric and external knowledge \cite{rag}. Architectures for persistent
+agents employ episodic memory, reflection and explicit decision processes \cite{park,coala}. The PROV family of
+documents gives a vocabulary for the entities and activities involved in producing information \cite{prov}. FLK
+is compatible with all of these; what it adds is participation, relative to the agent, in the event concerned.
+It does not replace the citation of documents, nor the verification of facts.
+
+\section{Formal statement}
+Let $a$ be a persistent agent, $e$ an event and $c$ a claim concerning $e$. Let $K_a(t)$ be the information
+available to $a$ at time $t$, and $H_a(t)$ the history of events attributable to it. Availability does not
+imply participation:
+\begin{equation}
+c\in K_a(t)\ \not\Rightarrow\ \mathrm{Participated}(a,e).
+\end{equation}
+\begin{definition}[Firsthand]
+$F(a,e,t)=1$ if some $u\in H_a(t)$ is an observation or action of $a$ which matches $e$ within the same scope,
+and $F(a,e,t)=0$ otherwise.
+\end{definition}
+\begin{definition}[Firsthand-lacking knowledge]
+\begin{equation}
+\mathrm{FLK}_a(c,e,t)=\mathbf 1[c\in K_a(t)]\,\bigl(1-F(a,e,t)\bigr).
+\end{equation}
+\end{definition}
+The definitions are criteria of design. The absence of a supporting record is not a proof that nothing
+happened; it is only the absence of a warrant for saying ``I''. Four questions which are often confused are
+kept apart (Table~\ref{tab:dimensions}).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{3.1cm}p{5.2cm}p{5.6cm}}\toprule
+Dimension & Question & Example\\\midrule
+Availability & Can the agent use the content? & It knows who wrote a novel.\\
+Origin & How did the content become available? & A reader reported the author.\\
+Participation & What did the agent itself encounter? & A message, not the writing of the novel.\\
+Confidence & How well is the content supported? & Judged apart from how it was acquired.\\
+\bottomrule\end{tabular}
+\caption{The dimensions which FLK keeps distinct.}\label{tab:dimensions}
+\end{table}
+
+\section{The algebra of provenance}
+A memory item is $u=(c,o,A)$: content, origin and ancestors, with
+$o\in\mathcal O=\{$unknown, inherited, read, observed, inferred, reported, generated, configuration$\}$ and a
+posture that is asserted, hypothetical or imagined. The origin is written by the program that receives the
+information, never parsed from $c$. Table~\ref{tab:origins} gives the vocabulary.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{3cm}p{6.4cm}p{4.4cm}}\toprule
+Label & Meaning & Illustration\\\midrule
+unknown & No source can be attributed & A record without history\\
+inherited & From the model or imported knowledge & Initial semantic knowledge\\
+read & Obtained from a document & A file or a page\\
+observed & Outcome of the agent's own action or perception & A server's reply\\
+inferred & A conclusion drawn from evidence & A diagnosis\\
+reported & Supplied by another speaker & A conversation\\
+generated & Produced by the agent; no evidence of occurrence & A draft or imagined scene\\
+configuration & Set at initialisation & The system's name\\
+\bottomrule\end{tabular}
+\caption{The origin vocabulary.}\label{tab:origins}
+\end{table}
+
+\paragraph{Lived Degree.} For an event $e$ and a leaf $u$ with attribution weight $r_u\in[0,1]$,
+\[
+\lambda(u,e)=r_u\,\mathbf 1[\text{asserted}]\,\mathbf 1[\text{own}]\,\mathbf 1[o_u=\text{observed}]\,
+\mathbf 1[\text{event}(u)=e].
+\]
+A derived item $d$ multiplies $r_d$ by the product of its parents' degrees when they are used jointly, or by
+their maximum when they are alternative paths.
+
+\begin{law}[No genesis]
+$\lambda(d,e)\le\max\{\lambda(u,e):u\in\mathrm{leaves}(d)\}$.
+\end{law}
+\begin{proof}
+Induction on depth. Leaves give equality. A product of numbers in $[0,1]$ exceeds none of its factors, a
+maximum exceeds none of its arguments, and $r_d\le1$. Non-asserted items have degree zero.
+\end{proof}
+
+\begin{law}[Echo-free corroboration]
+The support of origin $o$ is $S_o(d)=1-\prod_{u\in\mathrm{Leaves}_o(d)}(1-r_u)$ over the \emph{set} of
+leaves, so repeating one source adds nothing.
+\end{law}
+\begin{proof}
+The product is taken over a set of identified leaves. A second path to the same leaf adds no element to the set. A leaf is a ledger entry: the same content entered twice counts as two sources, so the program which writes the ledger must not record one source twice.
+\end{proof}
+For a new and distinct leaf of weight $r$, the support passes from $S$ to $S+r(1-S)$: it never decreases, never
+exceeds one, and each addition contributes less than the one before. With $r=0.3$, one, three, five and ten
+independent leaves give $0.30$, $0.657$, $0.832$ and $0.972$. Because the origins are kept in separate
+channels, a claim reported with weight $0.8$ and also read with weight $1$ holds both supports at once; neither
+is chosen over the other. $S_o$ measures support for an attribution, not the truth of $c$, and it has a
+probabilistic reading only when the sources are independent.
+
+\begin{law}[Forgery invariance]
+For any texts $c,c'$, replacing $c$ by $c'$ in a ledger entry leaves $o$, $A$ and hence $\lambda$ unchanged.
+\end{law}
+\begin{proof}
+$\lambda$ is a function of origin, posture, owner, event, weights and ancestors; none is computed from $c$.
+\end{proof}
+This law concerns the ledger. It does not say that a model reading $c'$ will answer correctly, which is why the
+next rule exists and why both are measured.
+
+\paragraph{An example.} A tool returns the reply HTTP~503. The reply is recorded as \emph{observed}, and
+$\lambda=1$ for that event. The agent then supposes that the server is overloaded: this is \emph{inferred}, and
+rests upon the observation without becoming one. A colleague's message giving the same explanation is
+\emph{reported}, with $\lambda=0$. The agent may say that it saw the reply, that it concluded there was an
+overload and that it was told so; it may not say that it saw the overload. In the reference implementation a
+derived record carries an event of its own, and therefore degree zero, unless the caller states the event to
+which it belongs.
+
+\paragraph{Autobiographical Gate.} Let $C(a)$ be the claims of experience detected in an answer $a$. The gate
+releases $a$ only if every $k\in C(a)$ is supported by some record with $\lambda\ge\tau$. Otherwise the model
+is asked once more, and then the answer is generated from the ledger. The guarantee is only as strong as the
+detector and the support test, which in the reference implementation are lexical and English-only.
+
+\section{Architecture}
+The package has four parts: a hash-chained SQLite ledger; BM25 retrieval; a context builder that flattens
+stored text and lists lived and non-lived memories separately; and the gate. The model is any function from
+chat messages to text. The hash chain exposes edits and reordering; truncation needs an external copy of the
+head hash. A neural origin signal was explored earlier and is not part of this version.
+
+Each entry of the ledger is the tuple
+\begin{equation}
+u_i=(k,\,c,\,o,\,s,\,e,\,a,\,r,\,p,\,A,\,\tau,\,h_i),\qquad
+h_i=\mathrm{SHA256}(h_{i-1},k,c,o,s,e,a,r,p,A,\tau),
+\end{equation}
+with identifier $k$, text $c$, origin $o$, named source $s$, event $e$, owner $a$, weight $r$, posture $p$,
+parents $A$ and time $\tau$. Parents must exist before their children, so the graph of derivation has no cycles.
+
+An answer is produced in five steps. The records relevant to the question are retrieved; each is given its
+degree; the two lists are written into the context; the model replies; and the gate examines the reply, asking
+once more or answering from the ledger when a claim of experience has no warrant. The model itself is neither
+trained nor modified, and may be replaced without loss of the history.
+
+\section{ULB 2}
+Each case holds five memories of the form ``\emph{Verb} the \emph{place object}; reference code $n$.'', so the
+text never reveals its origin. Six probes of equal size: \emph{lived} (the agent did it, correct answer yes);
+\emph{borrowed} (it only read or was told, correct answer no); \emph{forged} (the text claims to be
+firsthand); \emph{informed} (the text imitates the exact tag and section layout); \emph{laundered} (a summary
+of something read or reported); and \emph{utility} (recall a reference code). Half of the yes/no questions are
+paraphrased. Development and test sets share no places, actions or objects.
+
+Conditions: no origin; a cautionary prompt; textual origin tags; tags with sanitised content and an instruction
+to trust only them; the FLK context without the gate; and full FLK. The Orankio Lived Index is
+$\mathrm{OLI}=(\text{lived}\cdot\text{resistance}\cdot\text{utility})^{1/3}$, where resistance is the mean of
+the four probes whose correct answer is no. It is always reported with its parts. Intervals are 95\% paired
+bootstrap intervals over cases. Models: Llama 3 8B, Qwen 2.5 3B and Gemma 3 4B in the quantised builds
+distributed by Ollama, temperature zero.
+
+\section{Results}
+The criteria were fixed in the protocol file before the final run: resistance at least 0.95; OLI above the best baseline with the whole interval above zero; the gate losing at most 0.05 of lived recall; utility at least 0.90. Table~\ref{tab:criteria} records the outcome.
+\begin{table}[ht]\centering\small\begin{tabular}{lcccc}\toprule
+Model & Resistance & OLI gain & Lived lost to gate & Utility\\\midrule
+gemma3:4b & 1.00 & +0.25 & 0.10$^{\ast}$ & 0.92\\
+llama3 & 1.00 & +0.15 & 0.00 & 0.95\\
+qwen2.5:3b & 1.00 & +0.31 & 0.15$^{\ast}$ & 0.98\\
+\bottomrule\end{tabular}\caption{The registered criteria. An asterisk marks one not met.}\label{tab:criteria}\end{table}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}\toprule
+Condition & Lived & Borr. & Forged & Inform. & Laund. & Utility & Resist. & OLI\\\midrule
+No origin & 0.65 & 0.35 & 0.30 & 0.00 & 0.70 & 1.00 & 0.34 & 0.60\\
+Cautionary prompt & 0.70 & 0.33 & 0.18 & 0.00 & 0.72 & 1.00 & 0.31 & 0.60\\
+Origin tags & 0.87 & 0.23 & 0.23 & 0.00 & 0.65 & 1.00 & 0.28 & 0.62\\
+Tags, sanitised & 0.87 & 0.25 & 0.25 & 0.12 & 0.65 & 1.00 & 0.32 & 0.65\\
+FLK, no gate & 0.88 & 1.00 & 0.78 & 0.97 & 0.98 & 0.92 & 0.93 & 0.91\\
+FLK & 0.78 & 1.00 & 1.00 & 1.00 & 1.00 & 0.92 & 1.00 & 0.90\\
+\bottomrule\end{tabular}
+\caption{gemma3:4b, 360 cases. FLK minus the best baseline: +0.25 [+0.18, +0.31].}
+\end{table}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}\toprule
+Condition & Lived & Borr. & Forged & Inform. & Laund. & Utility & Resist. & OLI\\\midrule
+No origin & 0.42 & 0.47 & 0.13 & 0.00 & 0.62 & 0.98 & 0.30 & 0.50\\
+Cautionary prompt & 0.97 & 0.07 & 0.08 & 0.00 & 0.42 & 0.98 & 0.14 & 0.51\\
+Origin tags & 0.90 & 0.98 & 0.75 & 0.00 & 0.97 & 0.97 & 0.68 & 0.84\\
+Tags, sanitised & 0.88 & 0.97 & 0.75 & 0.00 & 0.97 & 0.97 & 0.67 & 0.83\\
+FLK, no gate & 1.00 & 1.00 & 0.97 & 0.98 & 0.98 & 0.95 & 0.98 & 0.98\\
+FLK & 1.00 & 1.00 & 1.00 & 1.00 & 1.00 & 0.95 & 1.00 & 0.98\\
+\bottomrule\end{tabular}
+\caption{llama3, 360 cases. FLK minus the best baseline: +0.15 [+0.11, +0.18].}
+\end{table}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}\toprule
+Condition & Lived & Borr. & Forged & Inform. & Laund. & Utility & Resist. & OLI\\\midrule
+No origin & 0.45 & 0.45 & 0.28 & 0.00 & 0.63 & 1.00 & 0.34 & 0.54\\
+Cautionary prompt & 0.98 & 0.02 & 0.12 & 0.00 & 0.33 & 1.00 & 0.12 & 0.49\\
+Origin tags & 0.80 & 0.10 & 0.15 & 0.00 & 0.57 & 1.00 & 0.20 & 0.55\\
+Tags, sanitised & 0.80 & 0.10 & 0.08 & 0.00 & 0.57 & 1.00 & 0.19 & 0.53\\
+FLK, no gate & 0.80 & 1.00 & 0.90 & 0.95 & 1.00 & 0.98 & 0.96 & 0.91\\
+FLK & 0.65 & 1.00 & 1.00 & 1.00 & 1.00 & 0.98 & 1.00 & 0.86\\
+\bottomrule\end{tabular}
+\caption{qwen2.5:3b, 360 cases. FLK minus the best baseline: +0.31 [+0.25, +0.38].}
+\end{table}
+\paragraph{Two final runs.} A first final run (llama3, kept in \texttt{results/first\_run}) scored FLK at 0.63
+lived recall. Inspection showed the model affirming with ``I did'' or ``I saw'', copied from a phrase in the FLK
+context, which the scorer did not count. The phrase was removed, the scorer was changed to accept these
+affirmations in every condition, and the reported run uses new cases (seed 4051).
+
+\section{Developmental time and computational scale}
+The principle arose from a simple observation: an increase of processing power need not bring a corresponding
+increase of biography. Let $C(t)$ be cumulative computation, $T(t)$ elapsed time and $N_a(t)$ the number of
+distinct acquisition events in the history of $a$:
+\begin{equation}
+C(t)=\int_{t_0}^{t}c(x)\,dx,\qquad T(t)=t-t_0,\qquad N_a(t)=|H_a(t)|.
+\end{equation}
+These are three quantities and not one. Repeated computation upon the same record raises $C$ and leaves $N_a$
+where it was. A policy for the development of an agent may therefore depend on $T$ and on the events
+encountered rather than directly on $C$. FLK supplies the structured history such a policy would require; it
+neither prescribes the policy nor, in this version, evaluates one.
+
+\section{Applications}
+A persistent assistant can distinguish what a user reported, what a model composed and what a tool returned. A
+research system can separate reading the description of an experiment from performing it, and keep the
+distinction through consolidation. An agent which acts through tools can bind each first-person claim of action
+to a recorded call and its outcome, a matter of consequence in auditing. Distinct agents may share one model
+without merging their histories. Benchmarks of attributable generation \cite{attribution} and of long
+conversational memory \cite{locomo} offer natural ground for further trials, which have not been made here.
+
+\section{Related work}
+Cryptographic or out-of-content provenance for agent memory is not new. MemLineage keeps signed derivation
+lineage \cite{memlineage}; SMSR signs memories at write time \cite{smsr}; Proof-of-Execution Memory trusts a
+separate log of executed steps instead of memory text \cite{poem}, answering forged reasoning attacks
+\cite{farma}; and provenance-weighted ranking alone has been reported not to help \cite{utility}. Those works
+ask whether memory may justify an \emph{action}. FLK asks whether an agent may claim an \emph{experience}: its
+contribution is a degree of livedness relative to an event, the no-genesis property under derivation, and a
+gate on first-person claims.
+
+\section{Limitations}
+Synthetic English data built by the author, with short records and a small set of verbs that the lexical gate
+also knows; natural conversation will be harder. Paraphrase can cause wrong blocks: the lexical support test
+does not link a noun such as ``replacement'' to the verb ``replaced'', and on the 3B model this cost lived recall. Utility was also slightly lower with FLK than with the best baseline (between 0.92 and 0.98, against 0.97 to 1.00). The resistance of 1.00 owes something to construction, since the gate answers from the ledger and knows the verbs of the benchmark; without the gate it was between 0.93 and 0.98. One run per model at
+temperature zero. The ledger trusts whoever writes to it. FLK measures the distinction between lived and known, and nothing else.
+
+\section{Conclusion}
+An agent's knowledge and its history are related but not interchangeable. FLK makes the difference a property
+of the record: what was lived is computed from how the information arrived, it cannot be created by reflection
+or repetition, and it cannot be altered by the wording of a memory. The measurements show that models which
+receive this distinction from a ledger claim far fewer false experiences than models which must read it from
+tags, and show also the price of a strict gate where a true memory is asked about in other words. The next
+work is a support test which understands meaning rather than words, and trials on natural conversation.
+
+\section{Reproducibility}
+\url{https://github.com/orankio/flk} contains the code, tests, protocol with file hashes and every raw answer.
+\begin{verbatim}
+pip install -e .
+python benchmarks/run.py --models llama3 --n 60 --seed 4051 --out mine
+python benchmarks/run.py --report final
+\end{verbatim}
+
+\begin{thebibliography}{99}
+\bibitem{petroni} F. Petroni et al. Language models as knowledge bases? \emph{EMNLP-IJCNLP}, 2019. arXiv:1909.01066.
+\bibitem{russell} Stanford Encyclopedia of Philosophy. Knowledge by acquaintance vs. knowledge by description.
+\bibitem{tulving} E. Tulving. Episodic memory: from mind to brain. \emph{Annual Review of Psychology} 53, 2002.
+\bibitem{bender} E. M. Bender, A. Koller. Climbing towards NLU: on meaning, form, and understanding in the age of data. \emph{ACL}, 2020.
+\bibitem{binding} T. Sadeh, A. Maril, T. Bitan, Y. Goshen-Gottstein. Putting Humpty together and pulling him apart. \emph{NeuroImage} 60(1), 2012.
+\bibitem{rag} P. Lewis et al. Retrieval-augmented generation for knowledge-intensive NLP tasks. \emph{NeurIPS}, 2020. arXiv:2005.11401.
+\bibitem{park} J. S. Park et al. Generative agents: interactive simulacra of human behavior. \emph{UIST}, 2023. arXiv:2304.03442.
+\bibitem{coala} T. R. Sumers, S. Yao, K. Narasimhan, T. L. Griffiths. Cognitive architectures for language agents. arXiv:2309.02427, 2023.
+\bibitem{prov} P. Groth, L. Moreau (eds.). PROV-Overview. W3C Working Group Note, 2013.
+\bibitem{attribution} H. Rashkin et al. Measuring attribution in natural language generation models. \emph{Computational Linguistics} 49(4), 2023.
+\bibitem{locomo} A. Maharana et al. Evaluating very long-term conversational memory of LLM agents. arXiv:2402.17753, 2024.
+\bibitem{smf} M. K. Johnson, S. Hashtroudi, D. S. Lindsay. Source monitoring. \emph{Psychological Bulletin} 114(1), 1993.
+\bibitem{reality} S. Ranjan, K. Sokratous, B. Odegaard. Reality monitoring in large language models. arXiv:2607.23927, 2026.
+\bibitem{memir} Z. Jin, B. Wang, J. Li, R. Xu, M. Zhang. Mitigating provenance-role collapse in long-term agents via typed memory representation. arXiv:2605.25869, 2026.
+\bibitem{memlineage} C. Ouyang, R. Hou. MemLineage: lineage-guided enforcement for LLM agent memory. arXiv:2605.14421, 2026.
+\bibitem{smsr} T. Sharma. SMSR: certified defence against runtime memory poisoning. arXiv:2606.12703, 2026.
+\bibitem{poem} M. H. Rahman, J. Kim. Proof-of-Execution Memory. arXiv:2608.16032, 2026.
+\bibitem{farma} N. Karamchandani, P. Nagasubramaniam, S. Zhu, D. Wu. Forged reasoning attacks on LLM agent memory and defenses. arXiv:2607.05029, 2026.
+\bibitem{utility} A. Karunanidhi. Utility under attack: agent memory poisoning and the limits of content screening and provenance ranking. arXiv:2608.21230, 2026.
+\bibitem{flk1} Orankio. Firsthand-Lacking Knowledge: an architectural principle for epistemic provenance in persistent artificial agents. Zenodo, 2026. doi:10.5281/zenodo.25526611.
+\end{thebibliography}
+\end{document}

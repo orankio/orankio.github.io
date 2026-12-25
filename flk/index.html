@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Firsthand-Lacking Knowledge (FLK) — Orankio</title>
+<meta name="description" content="FLK separates knowing about an event from having taken part in it: epistemic provenance for persistent AI agents. Paper and code by Orankio.">
+<meta name="author" content="Orankio">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://orankio.github.io/flk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orankio">
+<meta property="og:title" content="Firsthand-Lacking Knowledge (FLK) — Orankio">
+<meta property="og:description" content="FLK separates knowing about an event from having taken part in it: epistemic provenance for persistent AI agents. Paper and code by Orankio.">
+<meta property="og:url" content="https://orankio.github.io/flk/">
+<meta property="og:image" content="https://orankio.github.io/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@orankio">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="me" href="https://orcid.org/0009-0000-8412-8201"><link rel="me" href="https://github.com/orankio"><link rel="me" href="https://huggingface.co/orankio"><link rel="me" href="https://x.com/orankio">
+<meta name="citation_title" content="The Ledger Decides What Was Lived Firsthand-Lacking Knowledge 2.0">
+<meta name="citation_author" content="Orankio">
+<meta name="citation_publication_date" content="2026/12/25">
+<meta name="citation_doi" content="10.5281/zenodo.25526611">
+<meta name="citation_pdf_url" content="https://orankio.github.io/flk/FLK_Whitepaper.pdf">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="epistemic provenance; agent memory; artificial agents; source monitoring; hallucination">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ScholarlyArticle", "@id": "https://orankio.github.io/flk/#paper", "headline": "The Ledger Decides What Was Lived Firsthand-Lacking Knowledge 2.0", "name": "The Ledger Decides What Was Lived Firsthand-Lacking Knowledge 2.0", "author": {"@id": "https://orankio.github.io/#orankio"}, "datePublished": "2026-12-25", "inLanguage": "en", "url": "https://orankio.github.io/flk/", "sameAs": ["https://doi.org/10.5281/zenodo.25526611"], "identifier": "https://doi.org/10.5281/zenodo.25526611", "license": "https://creativecommons.org/licenses/by/4.0/", "encoding": {"@type": "MediaObject", "contentUrl": "https://orankio.github.io/flk/FLK_Whitepaper.pdf", "encodingFormat": "application/pdf"}}, {"@type": "Person", "@id": "https://orankio.github.io/#orankio", "name": "Orankio", "alternateName": "orankio", "url": "https://orankio.github.io/", "description": "Independent researcher and developer studying AI and consciousness. Author of the FLK white paper.", "identifier": {"@type": "PropertyValue", "propertyID": "ORCID", "value": "0009-0000-8412-8201"}, "knowsAbout": ["Artificial intelligence", "Machine consciousness", "Phenomenology", "Epistemic provenance", "Bioacoustics"], "sameAs": ["https://orcid.org/0009-0000-8412-8201", "https://github.com/orankio", "https://huggingface.co/orankio", "https://x.com/orankio"]}]}</script>
+</head>
+<body id="top">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><symbol id="i-logo" viewBox="0 0 64 64"><ellipse cx="32" cy="32" rx="17" ry="24" transform="rotate(-26 32 32)" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M43 8 25 56" stroke="#a89168" stroke-width="1.4"/><circle cx="46" cy="16" r="2.6" fill="#d0b587"/></symbol></defs></svg>
+<header class="wrap topbar"><a class="brand" href="/" aria-label="Orankio home"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><span>orankio</span></a><nav class="topnav"><a href="/">Home</a><a href="/#projects">Projects</a><a href="/pt/">PT</a></nav></header>
+<main class="wrap page">
+<p class="meta">WHITE PAPER · VERSION 2.0 · DECEMBER 2026</p>
+<h1>The Ledger Decides What Was Lived Firsthand-Lacking Knowledge 2.0</h1>
+<p>By <a href="/">Orankio</a>, independent research.</p>
+<div class="project-links"><a class="textlink" href="FLK_Whitepaper.pdf">PDF (8 pages) <span class="arrow">↗</span></a><a class="textlink" href="FLK_Whitepaper.tex" download>LaTeX source <span class="arrow">↗</span></a><a class="textlink" href="https://github.com/orankio/flk">Code <span class="arrow">↗</span></a><a class="textlink" href="https://doi.org/10.5281/zenodo.25526611">DOI 10.5281/zenodo.25526611 <span class="arrow">↗</span></a></div>
+<h2>Central principle</h2>
+<p>To know about something is not to have taken part in it. Reading the report of an experiment is living the reading; the experiment still belongs to whoever ran it.</p>
+<h2>Abstract</h2>
+<p>A language-model agent starts out knowing a great deal that it never lived. When it keeps memories, it may tell as its own an event it only read about or was told. FLK 2.0 takes that decision away from the model. An append-only ledger records how each memory arrived, a small set of formulas defines how far it was lived, the model receives the memories already separated, and every first-person claim is checked against the ledger. The method needs no training, has no dependencies and works with any chat model.</p>
+<p>In tests with three local models, FLK let no false experience through and scored between 0.86 and 0.98, against 0.55 to 0.84 for the best alternative. The tests use short English sentences written for this work.</p>
+<h2>Cite this paper</h2>
+<pre>@techreport{orankio2026flk,
+  author = {Orankio},
+  title  = {The Ledger Decides What Was Lived Firsthand-Lacking Knowledge 2.0},
+  year   = {2026},
+  month  = dec,
+  doi    = {10.5281/zenodo.25526611},
+  url    = {https://orankio.github.io/flk/}
+}</pre>
+<p>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The code is Apache 2.0.</p>
+</main>
+<footer class="wrap footer"><nav class="profiles" aria-label="Profiles"><a class="textlink" href="https://orcid.org/0009-0000-8412-8201" target="_blank" rel="me noopener noreferrer">ORCID <span class="arrow">↗</span></a><a class="textlink" href="https://github.com/orankio" target="_blank" rel="me noopener noreferrer">GitHub <span class="arrow">↗</span></a><a class="textlink" href="https://huggingface.co/orankio" target="_blank" rel="me noopener noreferrer">Hugging Face <span class="arrow">↗</span></a><a class="textlink" href="https://x.com/orankio" target="_blank" rel="me noopener noreferrer">X <span class="arrow">↗</span></a></nav>
+<div class="footer-bottom"><span>© 2026 Orankio</span><a href="/">Back home</a></div></footer>
+</body>
+</html>

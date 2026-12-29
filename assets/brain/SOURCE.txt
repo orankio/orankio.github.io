@@ -1,0 +1,4 @@
+cortex.bin is derived from the fsaverage pial surfaces and sulcal depth (41k per hemisphere),
+distributed by TemplateFlow (https://www.templateflow.org), tpl-fsaverage.
+FreeSurfer average subject, (c) The General Hospital Corporation. See LICENSE-FreeSurfer.txt.
+Changes: coordinates and depth quantised, delta-coded and gzipped.
